@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内心的宝藏 · 儿童文学与生命的回归</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1c1410;
+    --ink-light: #4a3f35;
+    --paper: #faf6ef;
+    --paper-warm: #f5ede0;
+    --rust: #b05a2a;
+    --rust-light: #d4845a;
+    --sage: #7a8c6e;
+    --sage-light: #a8b89a;
+    --gold: #c49a3c;
+    --gold-light: #e8c878;
+    --blush: #d4967a;
+    --line: rgba(28,20,16,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  /* 纹理背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* Cover */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 60px 40px 50px;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(176,90,42,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 85% 10%, rgba(122,140,110,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(196,154,60,0.08) 0%, transparent 70%);
+  }
+
+  .cover-deco {
+    position: absolute;
+    top: 0; right: 0;
+    width: 45%;
+    height: 100%;
+    opacity: 0.06;
+    background: repeating-linear-gradient(
+      -45deg,
+      #fff 0px,
+      #fff 1px,
+      transparent 1px,
+      transparent 20px
+    );
+  }
+
+  .cover-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover-circle:nth-child(1) { width: 500px; height: 500px; top: -150px; right: -100px; }
+  .cover-circle:nth-child(2) { width: 300px; height: 300px; bottom: 100px; right: 150px; border-color: rgba(196,154,60,0.15); }
+  .cover-circle:nth-child(3) { width: 180px; height: 180px; top: 40%; left: 5%; border-color: rgba(122,140,110,0.2); }
+
+  .cover-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .cover-label {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .cover-title {
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .cover-title em {
+    font-style: normal;
+    color: var(--gold-light);
+    display: block;
+  }
+
+  .cover-subtitle {
+    font-size: clamp(15px, 2.5vw, 20px);
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    margin-top: 16px;
+    margin-bottom: 50px;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .cover-line {
+    width: 60px;
+    height: 2px;
+    background: var(--rust-light);
+    margin-bottom: 50px;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .cover-quote {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    max-width: 440px;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  .cover-footer {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+  }
+
+  .cover-nav {
+    display: flex;
+    gap: 28px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .cover-scroll {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.2em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* Main content */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 80px 40px 120px;
+  }
+
+  /* Pull quote / opener */
+  .opener {
+    margin-bottom: 80px;
+    padding: 50px 0;
+    border-top: 2px solid var(--rust);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  .opener::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 120px;
+    color: var(--rust);
+    opacity: 0.15;
+    position: absolute;
+    top: -10px;
+    left: -20px;
+    line-height: 1;
+  }
+
+  .opener p {
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  .opener em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 72px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    color: var(--rust);
+    opacity: 0.2;
+    line-height: 1;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: clamp(18px, 2.5vw, 23px);
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .section-title span {
+    display: block;
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    color: var(--rust-light);
+    letter-spacing: 0.3em;
+    margin-bottom: 4px;
+  }
+
+  .section p {
+    font-size: 16px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+    line-height: 1.95;
+  }
+
+  .section p:last-child { margin-bottom: 0; }
+
+  /* Highlight box */
+  .highlight {
+    background: var(--paper-warm);
+    border-left: 3px solid var(--rust);
+    padding: 24px 28px;
+    margin: 32px 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .highlight p {
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 0;
+    font-style: italic;
+  }
+
+  /* Quality grid */
+  .qualities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .quality-card {
+    padding: 24px 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+
+  .quality-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(28,20,16,0.08);
+    border-color: var(--rust-light);
+  }
+
+  .quality-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .quality-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .quality-desc {
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--ink-light);
+    line-height: 1.6;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    margin: 48px -20px;
+    padding: 40px 40px;
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pull-quote::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(176,90,42,0.3), transparent 60%);
+  }
+
+  .pull-quote p {
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 300;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.9);
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+
+  .pull-quote em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+
+  /* Special Dark section */
+  .alaya-section {
+    background: linear-gradient(135deg, #1c1410 0%, #2d2018 100%);
+    color: #fff;
+    padding: 48px 40px;
+    margin: 48px -20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .alaya-section::after {
+    content: '宝藏';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    font-weight: 700;
+    font-family: 'Noto Serif SC', serif;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    letter-spacing: 0.1em;
+  }
+
+  .alaya-section .section-title {
+    color: #fff;
+  }
+
+  .alaya-section .section-title span {
+    color: var(--blush);
+  }
+
+  .alaya-section p {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .alaya-section .section-num {
+    color: var(--blush);
+    opacity: 0.4;
+  }
+
+  .alaya-cards {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .alaya-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .alaya-card-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .alaya-card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 4px;
+    font-family: 'Noto Serif SC', serif;
+  }
+
+  .alaya-card-text {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+  }
+
+  /* Closing */
+  .closing {
+    margin-top: 80px;
+    padding-top: 60px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .closing-ornament {
+    font-size: 32px;
+    margin-bottom: 28px;
+    display: block;
+    opacity: 0.4;
+  }
+
+  .closing-text {
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+    max-width: 560px;
+    margin: 0 auto 32px;
+  }
+
+  .closing-text em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  .closing-sign {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12px;
+    color: var(--ink-light);
+    letter-spacing: 0.3em;
+    opacity: 0.6;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0;
+    opacity: 0.3;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--ink); }
+  .divider-dot { width: 4px; height: 4px; background: var(--rust); border-radius: 50%; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .cover { padding: 40px 24px 36px; }
+    .main { padding: 48px 24px 80px; }
+    .pull-quote, .alaya-section { margin: 32px -10px; padding: 32px 24px; }
+    .qualities { grid-template-columns: repeat(2, 1fr); }
+    .opener::before { font-size: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-deco"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+
+  <div class="cover-content">
+    <p class="cover-label">儿童文学 · 亲子共读 · 内心回归</p>
+    <h1 class="cover-title">
+      内心的宝藏
+      <em>儿童文学与生命的回归</em>
+    </h1>
+    <p class="cover-subtitle">重新读那些曾经感动我们的故事，也给自己留一座随时可以回去的宝藏</p>
+    <div class="cover-line"></div>
+    <p class="cover-quote">"所有的大人都曾经是小孩，虽然只有少数人记得这件事。"</p>
+  </div>
+
+  <div class="cover-footer">
+    <div class="cover-nav">
+      <span>玫瑰与时间</span>
+      <span>内心宝藏</span>
+      <span>双向成长</span>
+    </div>
+    <div class="cover-scroll">
+      <div class="scroll-line"></div>
+      <span>向下阅读</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Opener -->
+  <div class="opener">
+    <p>我们常常说，儿童文学是写给孩子看的。它陪伴孩子在有趣的故事里感受善良、勇气、友谊与爱。但儿童文学的意义不止于此——它也可以成为成年人<em>重新认识自己、回归内心</em>的一场精神之旅。</p>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">一</span>
+      <h2 class="section-title">
+        <span>Beyond Companionship</span>
+        不止是陪伴，更是一场回归
+      </h2>
+    </div>
+    <p>小时候读故事，我们看到的是奇妙的情节、有趣的人物和充满想象力的世界；长大以后再读，却可能从一个简单的故事里，重新看见那个已经被我们遗忘很久的自己。</p>
+    <p>圣埃克苏佩里在《小王子》的献词中写道：“所有的大人都曾经是小孩，虽然只有少数人记得这件事。”这句话，或许正是儿童文学对成年人最温柔的提醒。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 2 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">二</span>
+      <h2 class="section-title">
+        <span>The Rose and Time</span>
+        一朵玫瑰如何变得独一无二
+      </h2>
+    </div>
+    <p>《小王子》中，小王子离开自己的星球来到地球，看到一座开满玫瑰的花园。他原本以为自己星球上的那朵玫瑰是世界上独一无二的。可是，当他看到眼前成千上万朵一模一样的玫瑰时，突然觉得自己珍爱的那朵花似乎也没有什么特别。于是，他伤心地哭了。</p>
+    <p>后来，狐狸告诉他：真正让那朵玫瑰变得独一无二的，并不是她的外表，而是小王子曾经为她付出的时间和心意。因为他给她浇过水，为她盖过玻璃罩，听过她的抱怨，也忍受过她的沉默。正是这些看起来微不足道的日常，让那朵玫瑰在他心里有了无法替代的位置。</p>
+    
+    <div class="highlight">
+      <p>狐狸说：“正是你为你的玫瑰花费的时间，才使你的玫瑰变得如此重要。”一朵玫瑰本身并没有什么特别。可是，当我们把时间、情感和生命体验投入其中，它就不再只是一朵普通的花。它开始承载我们的记忆，成为我们情感的一部分。</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 3 -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">三</span>
+      <h2 class="section-title">
+        <span>What We Truly Cherish</span>
+        我们珍惜的，从来不只是事物本身
+      </h2>
+    </div>
+    <p>有人珍藏着一张已经泛黄的旧照片，有人舍不得丢掉一件早已过时的旧物，有人喜欢在闲暇时反复翻阅一本读过很多遍的书，有人愿意花费大量时间照料几盆花草，有人会为了一个看似微不足道的爱好投入很多精力。</p>
+    
+    <div class="qualities">
+      <div class="quality-card">
+        <span class="quality-icon">📷</span>
+        <div class="quality-name">旧照片</div>
+        <div class="quality-desc">泛黄的纸页里，藏着某个再也回不去的午后</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">📖</span>
+        <div class="quality-name">旧书</div>
+        <div class="quality-desc">读过很多遍的书，依然舍不得放下</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">🌿</span>
+        <div class="quality-name">花草</div>
+        <div class="quality-desc">那些别人觉得无用的照料，却是生命的温度</div>
+      </div>
+    </div>
+
+    <p>在别人看来，这些事情可能没有什么实际价值。可是，对于珍惜它们的人来说，这些东西却有着无法替代的意义。因为它们背后藏着一段记忆、一份情感，或者一种已经融入生命的生活方式。</p>
+    <p>真正珍贵的东西，往往不是因为它有多大的用处，而是因为它在我们的生命中有着无法替代的位置。</p>
+  </div>
+
+  <!-- Pull Quote -->
+  <div class="pull-quote section" id="pq">
+    <p>我们珍惜的从来不只是事物本身，而是自己曾经在它们身上倾注的<em>时间与情感</em>。有些事情之所以值得我们花费时间，恰恰是因为它们让我们感受到<em>生命的温度</em>。</p>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">四</span>
+      <h2 class="section-title">
+        <span>The Inner Treasure</span>
+        每个人心里都有一座宝藏
+      </h2>
+    </div>
+    <p>王阳明有一句诗：“无声无臭独知时，此是乾坤万有基。抛却自家无尽藏，沿门持钵效贫儿。”他一再提醒人们，不要一味向外寻找，而忽略了自己内心本来就拥有的东西。</p>
+    <p>有时候，我们就像一个明明拥有宝藏的人，却偏偏跑到外面去乞讨。就像小王子在看到五千多朵玫瑰之前，一直以为自己的玫瑰独一无二。后来他发现世界上有那么多相似的花朵，于是开始怀疑自己曾经珍视的一切。但狐狸让他明白，玫瑰的独特性并不来自外界的比较，而来自他们之间建立的情感联系。</p>
+    <p>这其实也是一种非常重要的生命智慧。我们每个人心里，或许都有一座属于自己的宝藏。</p>
+  </div>
+
+  <!-- Special Dark section -->
+  <div class="section alaya-section" id="s5">
+    <div class="section-header">
+      <span class="section-num">五</span>
+      <h2 class="section-title">
+        <span>What Lies Within</span>
+        宝藏里藏着什么
+      </h2>
+    </div>
+    <p>这座宝藏里，可能藏着童年时的一段记忆，藏着一本陪伴自己多年的书，藏着一段不愿忘记的友情，藏着对某个人的牵挂，也藏着一些别人无法理解、却让自己始终感到幸福的生活细节。</p>
+
+    <div class="alaya-cards">
+      <div class="alaya-card">
+        <span class="alaya-card-icon">🎵</span>
+        <div>
+          <div class="alaya-card-title">一首老歌</div>
+          <div class="alaya-card-text">为什么一首老歌能让自己突然想起很多年前的某个下午？因为那里藏着我们的生命经历。</div>
+        </div>
+      </div>
+      <div class="alaya-card">
+        <span class="alaya-card-icon">📍</span>
+        <div>
+          <div class="alaya-card-title">一个普通的地方</div>
+          <div class="alaya-card-text">为什么某个普通的地方，会让自己产生难以言说的眷恋？因为我们在那里停留过、投入过。</div>
+        </div>
+      </div>
+      <div class="alaya-card">
+        <span class="alaya-card-icon">💫</span>
+        <div>
+          <div class="alaya-card-title">看似无用的热爱</div>
+          <div class="alaya-card-text">那些不需要向任何人证明价值的爱好与情感，或许正是我们内心最重要的财富。</div>
+        </div>
+      </div>
+    </div>
+
+    <p>这些东西不一定有什么现实用途，也未必能得到外界的认可。但它们构成了我们内心世界最真实、最柔软的部分。这座宝藏是我们用情感一点点垒成的——我们在某个地方停留过，在某件事情上投入过时间，在某个人身上付出过真心。一次次看似微不足道的经历，慢慢沉淀下来，便成为了属于自己的精神财富。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 6 -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">六</span>
+      <h2 class="section-title">
+        <span>The Art of Recognition</span>
+        懂得辨认与珍惜的能力
+      </h2>
+    </div>
+    <p>我觉得一个人很重要的能力，就是懂得辨认和珍惜自己内心的宝藏。否则，我们可能会在不断追逐外界认可的过程中，渐渐失去自己内心真正珍惜的东西。</p>
+    <p>一个人当然需要做有用的事，但那些看似无用的东西，恰恰构成了我们生命中最有温度的部分。毕竟，生活不只是一个不断实现目标的过程，也是一个不断感受、体验和珍惜的过程。</p>
+    
+    <div class="highlight">
+      <p>如果一个人把所有时间都用来追逐有用的东西，却没有时间感受那些真正让自己快乐的事，那么他究竟是在丰富生活，还是在不断消耗生活？</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 7 -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">七</span>
+      <h2 class="section-title">
+        <span>Shared Reading</span>
+        亲子共读：一种美好的双向成长
+      </h2>
+    </div>
+    <p>亲子共读最美好的地方，是父母和孩子能够在同一个故事里，建立一种共同的情感体验。很多时候，我们陪孩子读书，容易不自觉地带着教育目的——读完一个故事，要问孩子明白了什么道理；看到一个人物，要引导孩子学习什么品质。</p>
+    <p>但如果每一次阅读都带着明确的教育任务，阅读本身的乐趣反而可能被削弱。孩子有孩子的理解，父母有父母的感受。同样一本书，在不同年龄的人心里，会生长出不同的意义。</p>
+    <p>孩子可能会因为小王子的奇妙旅程而兴奋，父母却可能因为他与玫瑰之间的故事，想起自己曾经的一段感情。孩子可能觉得狐狸是个好伙伴，父母却从狐狸的话语中，重新理解了陪伴、责任与情感的意义。</p>
+    <p>有时候，孩子提出的一个简单问题，反而会让父母陷入思考：为什么小王子要离开自己的星球？为什么他明明喜欢玫瑰，却又要离开她？为什么狐狸说，重要的东西用眼睛是看不见的？这些问题可能让成年人重新审视自己的情感和生活。</p>
+  </div>
+
+  <!-- Pull Quote 2 -->
+  <div class="pull-quote section" id="pq2">
+    <p>孩子在阅读中慢慢长大，父母也在阅读中重新认识那个曾经的自己。<em>这是一种非常美好的双向成长。</em></p>
+  </div>
+
+  <!-- Section 8 -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <span class="section-num">八</span>
+      <h2 class="section-title">
+        <span>The Memory We Create</span>
+        那些陪伴的时光，会成为独一无二的纽带
+      </h2>
+    </div>
+    <p>亲子共读能让父母和孩子共同创造一些属于彼此的记忆。也许多年以后，孩子已经长大，早已不记得当年读过的每一本书，也未必记得父母讲过的每一个道理。</p>
+    <p>但他可能会记得，小时候有一个晚上，父母陪自己读过《小王子》；记得两个人曾经为一朵玫瑰讨论了很久；记得那些睡前一起翻书、一起想象、一起感动的时光。</p>
+    <p>这些看似普通的日常，或许会成为孩子心里非常珍贵的东西。就像小王子为玫瑰花费的时间一样。那些陪伴的时光，也会在不知不觉中，成为亲子之间独一无二的情感纽带。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 9 -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <span class="section-num">九</span>
+      <h2 class="section-title">
+        <span>The Child Within</span>
+        真正的成熟，是守护内心珍贵的东西
+      </h2>
+    </div>
+    <p>《小王子》真正想提醒我们的，是不要在成长的过程中，渐渐失去感受世界的能力。我们依然可以保持好奇，依然可以相信真诚，依然可以为了喜欢的事情投入时间，依然可以被一本书感动，为一朵花驻足，为一段音乐沉醉。</p>
+    <p>童心不是幼稚，也不是拒绝现实。它是一种经历过现实生活之后，依然愿意珍惜美好、相信情感、感受世界的能力。真正的成熟，是在经历了世事之后，依然能够守护内心那些最珍贵的东西。</p>
+    <p>我们作为成年人，当然不可能整天守在自己的宝藏旁边。我们要走出去，要工作，要生活，要承担各种各样的责任。但重要的是，不要因为走得太远，就忘记了回来的路。</p>
+  </div>
+
+  <!-- Closing -->
+  <div class="closing section" id="closing">
+    <span class="closing-ornament">✦</span>
+    <p class="closing-text">
+      当我们感到疲惫时，可以读一本喜欢的书；当生活变得单调时，可以重新拾起曾经的爱好。<em>无论走多远，都不要忘记回去看看。</em>因为那里住着的，是那个曾经的自己，也是我们生命中始终值得珍惜的自己。
+    </p>
+    <p class="closing-sign">· 内心的宝藏 · 儿童文学与生命的回归 ·</p>
+  </div>
+
+</main>
+
+<script>
+  // Intersection Observer 滚动渐入效果
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
